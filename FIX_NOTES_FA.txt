@@ -1,0 +1,36 @@
+اصلاح خطای Build پروژه Barsan AI Chatbot در Railway
+====================================================
+
+خطای تصویر در مرحله apt-get رخ داده است:
+apt-get update && apt-get install gosu postgresql-client
+
+در Dockerfile جدید:
+1) apt-get به‌طور کامل حذف شده است.
+2) gosu از Image کوچک و آماده tianon/gosu کپی می‌شود.
+3) Stageهای تست و Node از Build تولید Railway حذف شده‌اند تا Build هم‌زمان
+   باعث کمبود RAM و کشته‌شدن Container نشود.
+4) Python روی نسخه ثابت 3.12.11-slim-bookworm پین شده است.
+5) Migration قبل از اجرای Uvicorn با app.bootstrap اجرا می‌شود.
+6) Healthcheck روی /readyz و Timeout روی 300 ثانیه تنظیم شده است.
+
+نکته بسیار مهم:
+مخزن GitHub فعلی chat-1 فقط فایل‌های ریشه را دارد و پوشه‌های اصلی زیر در آن
+وجود ندارند:
+- app/
+- migrations/
+- scripts/
+- tests/
+
+Dockerfile به app/ و migrations/ نیاز دارد. بنابراین باید محتوای کامل ZIP اصلی
+را Extract کنید و همه فایل‌ها و پوشه‌ها را در ریشه Repository قرار دهید.
+فقط آپلود فایل‌های ریشه کافی نیست.
+
+روش استفاده:
+1) ZIP اصلی پروژه را Extract کنید.
+2) Dockerfile و railway.toml این بسته را جایگزین فایل‌های قبلی کنید.
+3) فایل scripts/entrypoint.sh این بسته را جایگزین فایل قبلی کنید.
+4) مطمئن شوید app/main.py و app/bootstrap.py داخل Repository هستند.
+5) Commit و Push کنید، سپس در Railway گزینه Redeploy را بزنید.
+
+Secrets مانند GEMINI_API_KEY را داخل GitHub قرار ندهید و فقط در Railway
+Variables وارد کنید.

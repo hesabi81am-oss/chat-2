@@ -1,0 +1,21 @@
+ساختار لازم در ریشه GitHub:
+
+Dockerfile
+railway.toml
+requirements.lock.txt
+requirements.txt
+pyproject.toml
+alembic.ini
+app/
+  main.py
+  bootstrap.py
+  ...
+migrations/
+  ...
+scripts/
+  entrypoint.sh
+  ...
+tests/
+  ...
+
+وجود نداشتن app/ یا migrations/ باعث شکست قطعی مرحله COPY می‌شود.
